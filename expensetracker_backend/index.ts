@@ -15,15 +15,10 @@ server.use(express.json());
 server.use(cors());
 
 /* Routes */
-
 server.use("/user", userRouter);
-server.use("/income", incomeRouter);
-server.use("/expense", expenseRouter);
-server.use("/dashboard", dashboardRouter);
-
-server.use("/", (req, res) => {
-  res.json({ message: "Welcome to Expense Tracker API" });
-});
+server.use("/user/income", incomeRouter);
+server.use("/user/expense", expenseRouter);
+server.use("/user/dashboard", dashboardRouter);
 
 /* Start Server */
 server.listen(8000, async () => {

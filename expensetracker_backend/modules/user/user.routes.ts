@@ -8,17 +8,25 @@ const router = express.Router();
 /* SIGNUP */
 router.post("/register", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { name, email, password } = req.body;
 
-    const existing = await usersModel.findOne({ email });
+    if (!name || !String(name).trim()) {
+      return res.status(400).json({ error: "Name is required" });
+    }
+
+    const existing = await usersModel.findOne({
+      email: String(email).toLowerCase().trim(),
+    });
+
     if (existing) {
       return res.status(400).json({ error: "User already exists" });
     }
 
-    const hashed = await bcrypt.hash(password, 10);
+    const hashed = await bcrypt.hash(String(password), 10);
 
     await usersModel.create({
-      email,
+      name: String(name).trim(),
+      email: String(email).toLowerCase().trim(),
       password: hashed,
     });
 
@@ -35,12 +43,16 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await usersModel.findOne({ email });
+    const user: any = await usersModel.findOne({
+      email: String(email).toLowerCase().trim(),
+    });
+
     if (!user) {
       return res.status(400).json({ error: "Invalid credentials" });
     }
 
-    const match = await bcrypt.compare(password, user.password);
+    const match = await bcrypt.compare(String(password), user.password);
+
     if (!match) {
       return res.status(400).json({ error: "Invalid credentials" });
     }
@@ -49,7 +61,7 @@ router.post("/login", async (req, res) => {
       expiresIn: "1d",
     });
 
-    res.json({ accessToken });
+    res.json({ accessToken, name: user.name });
   } catch (e) {
     res.status(500).json({ error: "Login failed", debug: JSON.stringify(e) });
   }
